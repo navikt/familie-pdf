@@ -29,6 +29,23 @@ fun lagMedVerdiliste(): FeltMap =
         skjemanummer = "Skjemanummer: NAV 15-00.01",
     )
 
+fun lagMedSpesialTegn(spesialtegn: String): FeltMap =
+    FeltMap(
+        label = søknadsTittel,
+        verdiliste =
+            listOf(
+                VerdilisteElement(
+                    label = "Innsendingsdetaljer",
+                    verdiliste =
+                        listOf(
+                            VerdilisteElement(label = "Navn", verdi = "Kåre  val unicodeTab $spesialtegn  nærme"), //😅
+                            VerdilisteElement(label = "Født", verdi = "Ja"),
+                        ),
+                ),
+            ),
+        pdfConfig = PdfConfig(true, "nb"),
+        skjemanummer = "Skjemanummer: NAV 15-00.01",
+    )
 fun lagMedForskjelligLabelIVerdiliste(): FeltMap =
     FeltMap(
         label = søknadsTittel,
