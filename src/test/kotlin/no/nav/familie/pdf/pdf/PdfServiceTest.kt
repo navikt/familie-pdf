@@ -5,9 +5,11 @@ import com.itextpdf.kernel.pdf.PdfReader
 import com.itextpdf.kernel.pdf.PdfWriter
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor
 import com.itextpdf.pdfa.PdfADocument
+import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.pdf.infrastruktur.UnleashNextService
 import no.nav.familie.pdf.no.nav.familie.pdf.pdf.utils.lagMedBarneTabell
+import no.nav.familie.pdf.no.nav.familie.pdf.pdf.utils.lagMedSpesialTegn
 import no.nav.familie.pdf.no.nav.familie.pdf.pdf.utils.lagMedFlereArbeidsforhold
 import no.nav.familie.pdf.no.nav.familie.pdf.pdf.utils.lagMedForskjelligLabelIVerdiliste
 import no.nav.familie.pdf.no.nav.familie.pdf.pdf.utils.lagMedHtmlVerditype
@@ -30,6 +32,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import tools.jackson.module.kotlin.jacksonMapperBuilder
 import java.io.ByteArrayInputStream
 import java.io.FileOutputStream
 import java.util.stream.Stream
@@ -93,6 +96,31 @@ class PdfServiceTest {
     fun `Pdf med verdiliste returnerer ikke en tom bytearray`() {
         // Arrange
         val feltMap = lagMedVerdiliste()
+        // Act
+        val result = pdfOppretterService.opprettPdf(feltMap)
+        // Assert
+        assertTrue(result.isNotEmpty())
+    }
+
+    @Test
+    fun `Pdf med emoji returnerer noe med emoji når toggle er på`() {
+        every { unleashNextService.isEnabled(any()) } returns true
+        // Arrange
+        val feltMap = lagMedSpesialTegn("\uD83D\uDE05")
+        // Act
+        val result = pdfOppretterService.opprettPdf(feltMap)
+        // Assert
+        assertTrue(result.isNotEmpty())
+    }
+
+    @Test
+    fun `Pdf med tab returnerer ikke en tom bytearray`() {
+        // Arrange
+        val feltMap = lagMedSpesialTegn("test\ttest")
+        println(feltMap.verdiliste.first().verdi)
+        val mapper = jacksonMapperBuilder().build()
+        val feltMapString = mapper.writeValueAsString(feltMap)
+        assertTrue(feltMapString.contains("\\t")) // guard
         // Act
         val result = pdfOppretterService.opprettPdf(feltMap)
         // Assert

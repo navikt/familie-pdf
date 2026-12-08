@@ -28,18 +28,19 @@ class PdfService(
          * Dato: 16.06.2025 / Kristian Kofoed
          * Vi jobber med å utbedre felt og validering i søknadsdialogen. Dette er en større jobb, der det dessverre -
          er mulig å sende inn søknader med tabs, som brekker prossessering. Vi feature toggler muligheten for å fjerne -
-         tabs siden dette har skjedd før og vi ikke ønsker å reverte implementasjonen hver gang det skjer. Denne kodens skal fjernes herifra. */
+         tabs siden dette har skjedd før og vi ikke ønsker å reverte implementasjonen hver gang det skjer. Denne kodens skal fjernes herifra.
+         feltMapJson.replace("\\t", "") - vi tror koden takler tabs nå. Tar bort denne bruker toggle til å fjerne emoji
+         */
 
         val featureToggle = Toggle.FJERN_TABS_FRA_SØKNAD
         val lagSøknadUtenTabs = unleashNextService.isEnabled(featureToggle)
 
         if (lagSøknadUtenTabs) {
-            logger.info("Fant feature toggle for fjerning av tabs. Lager søknad uten tabs.")
+            logger.info("Fant feature toggle for fjerning av tabs. Lager søknad uten emoji.")
             val mapper = jacksonMapperBuilder().build()
-            val feltMapJson = mapper.writeValueAsString(feltMap)
-            val feltMapJsonUtenTabs = feltMapJson.replace("\\t", "")
-            val feltMapUtenTabs = mapper.readValue(feltMapJsonUtenTabs, FeltMap::class.java)
-
+            val feltMapString = mapper.writeValueAsString(feltMap)
+            val feltMapJsonUtenTabsOgEmoji = feltMapString.replace("\uD83D\uDE05", "") //"\uD83D\uDE05" =  😅
+            val feltMapUtenTabs = mapper.readValue(feltMapJsonUtenTabsOgEmoji, FeltMap::class.java)
             lagSøknadskvittering(pdfADokument = pdfADokument, feltMap = feltMapUtenTabs, version = version)
         } else {
             lagSøknadskvittering(pdfADokument = pdfADokument, feltMap = feltMap, version = version)
